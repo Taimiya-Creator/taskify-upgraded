@@ -123,9 +123,9 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       <AppHeader onAddTaskClick={openAddForm} />
-      <main className="container mx-auto max-w-5xl p-4 md:p-6">
+      <main className="container mx-auto max-w-5xl p-4 md:p-6 flex-grow">
         <TaskFilters
           filterStatus={filterStatus}
           onFilterStatusChange={setFilterStatus}
@@ -165,6 +165,9 @@ export default function Home() {
         />
       </main>
       <ChatBot />
+      <footer className="text-center p-4 text-muted-foreground text-sm">
+        Designed by Zenova (Taimiya Amjad)
+      </footer>
     </div>
   );
 }
