@@ -55,7 +55,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="bg-muted py-20">
+        <section className="py-20">
           <div className="container text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Why Choose Taskify?
