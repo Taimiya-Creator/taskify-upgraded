@@ -1,172 +1,112 @@
-"use client";
-
-import { useState, useMemo, useEffect } from "react";
-import type { Task, TaskFilterStatus, TaskSortBy } from "@/lib/types";
-import { AppHeader } from "@/components/taskify/app-header";
-import { TaskFilters } from "@/components/taskify/task-filters";
-import { TaskList } from "@/components/taskify/task-list";
-import { TaskFormDialog } from "@/components/taskify/task-form-dialog";
-import { Card, CardContent } from "@/components/ui/card";
-import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChatBot } from "@/components/taskify/chat-bot";
+import { ArrowRight, CheckCircle, LayoutDashboard } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [filterStatus, setFilterStatus] = useState<TaskFilterStatus>("all");
-  const [filterCategory, setFilterCategory] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<TaskSortBy>("createdAt");
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-    try {
-      const storedTasks = localStorage.getItem("tasks");
-      if (storedTasks) {
-        const parsedTasks = JSON.parse(storedTasks).map((t: Task) => ({
-            ...t,
-            createdAt: new Date(t.createdAt),
-            deadline: t.deadline ? new Date(t.deadline) : null,
-        }));
-        setTasks(parsedTasks);
-      }
-    } catch (error) {
-        console.error("Failed to parse tasks from localStorage", error);
-        setTasks([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isMounted) {
-      localStorage.setItem("tasks", JSON.stringify(tasks));
-    }
-  }, [tasks, isMounted]);
-
-  const handleAddTask = (task: Omit<Task, "id" | "createdAt" | "completed">) => {
-    const newTask: Task = {
-      ...task,
-      id: crypto.randomUUID(),
-      completed: false,
-      createdAt: new Date(),
-    };
-    setTasks((prev) => [newTask, ...prev]);
-  };
-
-  const handleEditTask = (updatedTask: Task) => {
-    setTasks((prev) =>
-      prev.map((task) => (task.id === updatedTask.id ? updatedTask : task))
-    );
-    setEditingTask(null);
-  };
-
-  const handleDeleteTask = (taskId: string) => {
-    setTasks((prev) => prev.filter((task) => task.id !== taskId));
-  };
-
-  const handleToggleComplete = (taskId: string) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === taskId ? { ...task, completed: !task.completed } : task
-      )
-    );
-  };
-
-  const openEditForm = (task: Task) => {
-    setEditingTask(task);
-    setIsFormOpen(true);
-  };
-
-  const openAddForm = () => {
-    setEditingTask(null);
-    setIsFormOpen(true);
-  };
-
-  const categories = useMemo(
-    () => [
-      "all",
-      ...Array.from(new Set(tasks.map((t) => t.category).filter(Boolean))),
-    ],
-    [tasks]
-  );
-
-  const processedTasks = useMemo(() => {
-    return tasks
-      .filter((task) => {
-        if (filterStatus === "active") return !task.completed;
-        if (filterStatus === "completed") return task.completed;
-        return true;
-      })
-      .filter((task) => {
-        if (filterCategory === "all") return true;
-        return task.category === filterCategory;
-      })
-      .sort((a, b) => {
-        if (sortBy === "deadline") {
-          if (a.deadline === b.deadline) return 0;
-          if (!a.deadline) return 1;
-          if (!b.deadline) return -1;
-          return a.deadline.getTime() - b.deadline.getTime();
-        }
-        // Default: createdAt (newest first)
-        return b.createdAt.getTime() - a.createdAt.getTime();
-      });
-  }, [tasks, filterStatus, filterCategory, sortBy]);
-
-  if (!isMounted) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <AppHeader onAddTaskClick={openAddForm} />
-      <main className="container mx-auto max-w-5xl p-4 md:p-6 flex-grow">
-        <TaskFilters
-          filterStatus={filterStatus}
-          onFilterStatusChange={setFilterStatus}
-          filterCategory={filterCategory}
-          onFilterCategoryChange={setFilterCategory}
-          categories={categories}
-          sortBy={sortBy}
-          onSortByChange={setSortBy}
-        />
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-16 max-w-screen-2xl items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <LayoutDashboard className="h-6 w-6 text-primary" />
+            <span className="text-lg font-bold">Taskify</span>
+          </Link>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" asChild>
+              <Link href="/about">About</Link>
+            </Button>
+            <Button variant="ghost" asChild>
+              <Link href="/features">Features</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/tasks">
+                Go to App <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </header>
 
-        {processedTasks.length > 0 ? (
-          <TaskList
-            tasks={processedTasks}
-            onEdit={openEditForm}
-            onDelete={handleDeleteTask}
-            onToggleComplete={handleToggleComplete}
-          />
-        ) : (
-          <Card className="mt-6">
-            <CardContent className="flex flex-col items-center justify-center p-10 text-center">
-              <PlusCircle className="w-16 h-16 text-muted-foreground mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No tasks yet</h3>
-              <p className="text-muted-foreground mb-4">
-                Get started by creating your first task.
-              </p>
-              <Button onClick={openAddForm}>Create a New Task</Button>
-            </CardContent>
-          </Card>
-        )}
+      <main className="flex-1">
+        <section className="container grid lg:grid-cols-2 gap-12 items-center py-20 md:py-32">
+          <div className="flex flex-col gap-6">
+            <h1 className="text-4xl md:text-6xl font-extrabold tracking-tighter">
+              Organize Your Life,
+              <br />
+              <span className="text-primary">One Task at a Time.</span>
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-xl">
+              Taskify is the only tool you need to manage your daily tasks,
+              streamline your workflow, and boost your productivity. Powered by AI,
+              built for efficiency.
+            </p>
+            <div className="flex gap-4">
+              <Button size="lg" asChild>
+                <Link href="/tasks">
+                  Get Started <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <Link href="/features">Learn More</Link>
+              </Button>
+            </div>
+          </div>
+          <div className="flex justify-center">
+            <Image
+              src="https://placehold.co/600x400.png"
+              alt="Taskify App Screenshot"
+              width={600}
+              height={400}
+              className="rounded-xl shadow-2xl shadow-primary/20"
+              data-ai-hint="productivity app dashboard"
+            />
+          </div>
+        </section>
 
-        <TaskFormDialog
-          isOpen={isFormOpen}
-          onOpenChange={setIsFormOpen}
-          onTaskAdd={handleAddTask}
-          onTaskEdit={handleEditTask}
-          task={editingTask}
-        />
+        <section className="bg-muted py-20">
+          <div className="container text-center">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Why Choose Taskify?
+            </h2>
+            <p className="text-muted-foreground max-w-3xl mx-auto mb-12">
+              Discover the features that make Taskify the perfect choice for
+              managing your personal and professional life.
+            </p>
+            <div className="grid md:grid-cols-3 gap-8">
+              <div className="flex flex-col items-center gap-4 p-6 bg-card rounded-lg shadow-md">
+                <CheckCircle className="w-12 h-12 text-primary" />
+                <h3 className="text-xl font-semibold">AI-Powered</h3>
+                <p className="text-muted-foreground">
+                  Let our smart AI categorize your tasks and help you stay
+                  organized.
+                </p>
+              </div>
+              <div className="flex flex-col items-center gap-4 p-6 bg-card rounded-lg shadow-md">
+                <CheckCircle className="w-12 h-12 text-primary" />
+                <h3 className="text-xl font-semibold">Intuitive UI</h3>
+                <p className="text-muted-foreground">
+                  A clean and beautiful interface that is easy to use and a
+                  joy to look at.
+                </p>
+              </div>
+              <div className="flex flex-col items-center gap-4 p-6 bg-card rounded-lg shadow-md">
+                <CheckCircle className="w-12 h-12 text-primary" />
+                <h3 className="text-xl font-semibold">Always Synced</h3>
+                <p className="text-muted-foreground">
+                  Your tasks are saved in your browser, always available when
+                  you are.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
-      <ChatBot />
-      <footer className="text-center p-4 text-muted-foreground text-sm">
-        Designed by Zenova (Taimiya Amjad)
+
+      <footer className="bg-background border-t">
+        <div className="container py-6 text-center text-muted-foreground">
+          <p>Designed by Zenova (Taimiya Amjad)</p>
+        </div>
       </footer>
     </div>
   );

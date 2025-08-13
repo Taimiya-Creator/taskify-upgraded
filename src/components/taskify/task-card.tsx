@@ -45,7 +45,7 @@ export function TaskCard({
   return (
     <Card
       className={cn(
-        "transition-all duration-300 ease-in-out hover:shadow-md",
+        "transition-all duration-300 ease-in-out hover:shadow-md hover:border-primary/50",
         task.completed ? "bg-card/50" : "bg-card"
       )}
     >
