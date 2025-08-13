@@ -123,7 +123,7 @@ export default function TasksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-transparent text-foreground flex flex-col">
       <AppHeader onAddTaskClick={openAddForm} />
       <main className="container mx-auto max-w-5xl p-4 md:p-6 flex-grow">
         <TaskFilters

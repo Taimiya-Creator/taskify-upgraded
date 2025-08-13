@@ -2,28 +2,19 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle, LayoutDashboard } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 max-w-screen-2xl items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <LayoutDashboard className="h-6 w-6 text-primary" />
-            <span className="text-lg font-bold">Taskify</span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" asChild>
-              <Link href="/about">About</Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link href="/features">Features</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/tasks">
-                Go to App <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+          <div className="flex items-center gap-2">
+            <SidebarTrigger className="md:hidden" />
+            <Link href="/" className="flex items-center gap-2">
+              <LayoutDashboard className="h-6 w-6 text-primary" />
+              <span className="text-lg font-bold">Taskify</span>
+            </Link>
           </div>
         </div>
       </header>
@@ -41,7 +32,7 @@ export default function Home() {
               streamline your workflow, and boost your productivity. Powered by AI,
               built for efficiency.
             </p>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-4">
               <Button size="lg" asChild>
                 <Link href="/tasks">
                   Get Started <ArrowRight className="ml-2 h-5 w-5" />

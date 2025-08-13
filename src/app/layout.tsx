@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/taskify/app-sidebar";
+import { SidebarInset } from "@/components/ui/sidebar";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -22,7 +23,9 @@ export default function RootLayout({
       <body className={`font-sans ${inter.variable} antialiased`}>
         <SidebarProvider>
           <AppSidebar />
-          <main className="flex-1">{children}</main>
+          <SidebarInset>
+            {children}
+          </SidebarInset>
         </SidebarProvider>
         <Toaster />
       </body>
