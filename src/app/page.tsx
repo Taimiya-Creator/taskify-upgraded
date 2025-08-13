@@ -9,6 +9,7 @@ import { TaskFormDialog } from "@/components/taskify/task-form-dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ChatBot } from "@/components/taskify/chat-bot";
 
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -163,6 +164,7 @@ export default function Home() {
           task={editingTask}
         />
       </main>
+      <ChatBot />
     </div>
   );
 }
