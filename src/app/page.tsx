@@ -10,8 +10,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const initialTasks: Task[] = [];
-
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [filterStatus, setFilterStatus] = useState<TaskFilterStatus>("all");
@@ -23,8 +21,27 @@ export default function Home() {
 
   useEffect(() => {
     setIsMounted(true);
-    setTasks(initialTasks);
+    try {
+      const storedTasks = localStorage.getItem("tasks");
+      if (storedTasks) {
+        const parsedTasks = JSON.parse(storedTasks).map((t: Task) => ({
+            ...t,
+            createdAt: new Date(t.createdAt),
+            deadline: t.deadline ? new Date(t.deadline) : null,
+        }));
+        setTasks(parsedTasks);
+      }
+    } catch (error) {
+        console.error("Failed to parse tasks from localStorage", error);
+        setTasks([]);
+    }
   }, []);
+
+  useEffect(() => {
+    if (isMounted) {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+  }, [tasks, isMounted]);
 
   const handleAddTask = (task: Omit<Task, "id" | "createdAt" | "completed">) => {
     const newTask: Task = {
@@ -129,9 +146,9 @@ export default function Home() {
           <Card className="mt-6">
             <CardContent className="flex flex-col items-center justify-center p-10 text-center">
               <PlusCircle className="w-16 h-16 text-muted-foreground mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No tasks found</h3>
+              <h3 className="text-xl font-semibold mb-2">No tasks yet</h3>
               <p className="text-muted-foreground mb-4">
-                Looks like there are no tasks matching your filters.
+                Get started by creating your first task.
               </p>
               <Button onClick={openAddForm}>Create a New Task</Button>
             </CardContent>
