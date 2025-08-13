@@ -10,48 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const initialTasks: Task[] = [
-  {
-    id: "1",
-    description: "Finalize the Q3 marketing report and send it for review",
-    deadline: new Date(new Date().setDate(new Date().getDate() + 3)),
-    category: "Marketing",
-    completed: false,
-    createdAt: new Date(new Date().setDate(new Date().getDate() - 2)),
-  },
-  {
-    id: "2",
-    description: "Develop the new user authentication feature",
-    deadline: new Date(new Date().setDate(new Date().getDate() + 7)),
-    category: "Development",
-    completed: false,
-    createdAt: new Date(new Date().setDate(new Date().getDate() - 1)),
-  },
-  {
-    id: "3",
-    description: "Design mockups for the new mobile app homepage",
-    deadline: new Date(new Date().setDate(new Date().getDate() - 1)),
-    category: "Design",
-    completed: true,
-    createdAt: new Date(new Date().setDate(new Date().getDate() - 5)),
-  },
-  {
-    id: "4",
-    description: "Schedule interviews for the Senior Product Manager role",
-    deadline: null,
-    category: "HR",
-    completed: false,
-    createdAt: new Date(new Date().setDate(new Date().getDate() - 3)),
-  },
-  {
-    id: "5",
-    description: "Fix the payment gateway bug reported in ticket #5821",
-    deadline: new Date(),
-    category: "Development",
-    completed: false,
-    createdAt: new Date(),
-  },
-];
+const initialTasks: Task[] = [];
 
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
