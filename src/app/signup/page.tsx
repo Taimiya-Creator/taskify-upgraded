@@ -59,7 +59,7 @@ export default function SignupPage() {
     setIsLoading(true);
     try {
       await createUserWithEmailAndPassword(auth, values.email, values.password);
-      router.push("/tasks");
+      // Let the AuthProvider handle the redirect
     } catch (error: any) {
        toast({
         variant: "destructive",

@@ -52,7 +52,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
-      router.push("/tasks");
+      // Let the AuthProvider handle the redirect
     } catch (error: any) {
       toast({
         variant: "destructive",

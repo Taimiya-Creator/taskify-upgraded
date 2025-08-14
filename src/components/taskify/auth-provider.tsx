@@ -17,7 +17,8 @@ const AuthContext = createContext<AuthContextType>({
 });
 
 const PROTECTED_ROUTES = ["/tasks"];
-const PUBLIC_ROUTES = ["/login", "/signup", "/", "/features", "/about"];
+const PUBLIC_ONLY_ROUTES = ["/login", "/signup"];
+
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -40,19 +41,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     if (loading) return;
 
     const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
-    const isPublicRoute = PUBLIC_ROUTES.some(route => pathname.startsWith(route));
+    const isPublicOnlyRoute = PUBLIC_ONLY_ROUTES.includes(pathname);
 
     if (!user && isProtectedRoute) {
       router.push("/login");
     }
 
-    if (user && (pathname === "/login" || pathname === "/signup")) {
+    if (user && isPublicOnlyRoute) {
       router.push("/tasks");
     }
   }, [user, loading, router, pathname]);
 
 
-  if (loading) {
+  const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
+  const isAuthPage = PUBLIC_ONLY_ROUTES.includes(pathname);
+
+  if (loading && (isProtectedRoute || isAuthPage)) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-primary"></div>
