@@ -23,9 +23,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { LayoutDashboard } from "lucide-react";
@@ -35,9 +34,16 @@ const formSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters."),
 });
 
+const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.6 1.62-4.88 1.62-4.42 0-8.06-3.64-8.06-8.06s3.64-8.06 8.06-8.06c2.44 0 4.02.92 4.9 1.82l2.34-2.34C18.56 1.96 15.98 1 12.48 1 5.88 1 1 5.88 1 12.48s4.88 11.48 11.48 11.48c3.18 0 5.44-1.14 7.24-2.94 1.9-1.9 2.54-4.52 2.54-7.66 0-.6-.05-1.18-.15-1.72H12.48z" />
+    </svg>
+);
+
+
 export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -61,6 +67,23 @@ export default function LoginPage() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setIsGoogleLoading(true);
+    try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        // Let the AuthProvider handle the redirect
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Google Sign-In Failed",
+            description: error.message || "An unknown error occurred.",
+        });
+    } finally {
+        setIsGoogleLoading(false);
     }
   };
 
@@ -90,6 +113,7 @@ export default function LoginPage() {
                         type="email"
                         placeholder="you@example.com"
                         {...field}
+                        disabled={isLoading || isGoogleLoading}
                       />
                     </FormControl>
                     <FormMessage />
@@ -107,13 +131,14 @@ export default function LoginPage() {
                         type="password"
                         placeholder="••••••••"
                         {...field}
+                         disabled={isLoading || isGoogleLoading}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" className="w-full" disabled={isLoading || isGoogleLoading}>
                 {isLoading && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
@@ -121,6 +146,24 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                Or continue with
+                </span>
+            </div>
+          </div>
+           <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isLoading || isGoogleLoading}>
+             {isGoogleLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+             ) : (
+                <GoogleIcon className="mr-2 h-4 w-4" />
+             )}
+             Google
+          </Button>
           <div className="mt-6 text-center text-sm">
             Don't have an account?{" "}
             <Link href="/signup" className="font-medium text-primary hover:underline">
