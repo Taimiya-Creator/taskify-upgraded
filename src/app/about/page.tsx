@@ -1,10 +1,15 @@
+// src/app/about/page.tsx
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, LogIn } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useAuth } from "@/components/taskify/auth-provider";
 
 export default function AboutPage() {
+  const { user } = useAuth();
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -16,6 +21,13 @@ export default function AboutPage() {
               <span className="text-lg font-bold">Taskify</span>
             </Link>
           </div>
+          {!user && (
+            <Button asChild>
+              <Link href="/login">
+                <LogIn className="mr-2 h-4 w-4" /> Login
+              </Link>
+            </Button>
+          )}
         </div>
       </header>
       <main className="flex-1">

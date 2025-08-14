@@ -176,6 +176,11 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const { user, loading } = useAuth()
+
+    if (["/login", "/signup"].includes(React.useContext(SidebarContext)!.isMobile ? (props as any).pathname : window.location.pathname)) {
+        return null;
+    }
 
     if (collapsible === "none") {
       return (
@@ -198,7 +203,7 @@ const Sidebar = React.forwardRef<
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
-            className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+            className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground "
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -265,7 +270,10 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
-
+  const { user, loading } = useAuth()
+    if (["/login", "/signup"].includes(React.useContext(SidebarContext)!.isMobile ? (props as any).pathname : window.location.pathname)) {
+        return null;
+    }
   return (
     <Button
       ref={ref}
@@ -319,6 +327,10 @@ const SidebarInset = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"main">
 >(({ className, ...props }, ref) => {
+ const { user, loading } = useAuth()
+    if (["/login", "/signup"].includes(React.useContext(SidebarContext)!.isMobile ? (props as any).pathname : window.location.pathname)) {
+        return <main ref={ref} className={cn("flex min-h-svh flex-1 flex-col bg-background", className)} {...props} />;
+    }
   return (
     <main
       ref={ref}
@@ -762,3 +774,6 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+// Helper hook to use the auth context
+import { useAuth } from "@/components/taskify/auth-provider";

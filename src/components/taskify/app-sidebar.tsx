@@ -1,7 +1,7 @@
 // @/components/taskify/app-sidebar.tsx
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Sidebar,
@@ -19,11 +19,23 @@ import {
   FileText,
   Info,
   CheckSquare,
+  LogIn,
+  LogOut,
+  UserPlus,
 } from "lucide-react";
+import { useAuth } from "@/components/taskify/auth-provider";
+import { auth } from "@/lib/firebase";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const { state } = useSidebar();
+  const { user } = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push("/login");
+  };
 
   const isActive = (path: string) => {
     if (path === "/") return pathname === "/";
@@ -52,18 +64,20 @@ export function AppSidebar() {
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
-           <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              isActive={isActive("/tasks")}
-              tooltip={{ children: "My Tasks" }}
-            >
-              <Link href="/tasks">
-                <CheckSquare />
-                <span>My Tasks</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+           {user && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={isActive("/tasks")}
+                tooltip={{ children: "My Tasks" }}
+              >
+                <Link href="/tasks">
+                  <CheckSquare />
+                  <span>My Tasks</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+           )}
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
@@ -91,6 +105,28 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter>
+        <SidebarMenu>
+            {!user ? (
+                <>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={isActive('/login')} tooltip={{children: 'Login'}}>
+                            <Link href="/login"><LogIn/><span>Login</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={isActive('/signup')} tooltip={{children: 'Sign Up'}}>
+                            <Link href="/signup"><UserPlus/><span>Sign Up</span></Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </>
+            ) : (
+                <SidebarMenuItem>
+                    <SidebarMenuButton onClick={handleLogout} tooltip={{children: 'Logout'}}>
+                        <LogOut/><span>Logout</span>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            )}
+        </SidebarMenu>
          {state === 'expanded' && (
             <div className="text-center text-xs text-muted-foreground p-4">
                 Designed by Zenova (Taimiya Amjad)
