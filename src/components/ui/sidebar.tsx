@@ -18,6 +18,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useAuth } from "@/components/taskify/auth-provider"
+import { usePathname } from "next/navigation";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -176,9 +178,10 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-    const { user, loading } = useAuth()
-
-    if (["/login", "/signup"].includes(React.useContext(SidebarContext)!.isMobile ? (props as any).pathname : window.location.pathname)) {
+    const pathname = usePathname();
+    const isAuthPage = pathname === '/login' || pathname === '/signup';
+    
+    if (isAuthPage) {
         return null;
     }
 
@@ -270,10 +273,13 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
-  const { user, loading } = useAuth()
-    if (["/login", "/signup"].includes(React.useContext(SidebarContext)!.isMobile ? (props as any).pathname : window.location.pathname)) {
+  const pathname = usePathname();
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
+    
+    if (isAuthPage) {
         return null;
     }
+
   return (
     <Button
       ref={ref}
@@ -327,10 +333,13 @@ const SidebarInset = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"main">
 >(({ className, ...props }, ref) => {
- const { user, loading } = useAuth()
-    if (["/login", "/signup"].includes(React.useContext(SidebarContext)!.isMobile ? (props as any).pathname : window.location.pathname)) {
-        return <main ref={ref} className={cn("flex min-h-svh flex-1 flex-col bg-background", className)} {...props} />;
-    }
+ const pathname = usePathname();
+ const isAuthPage = pathname === '/login' || pathname === '/signup';
+
+ if (isAuthPage) {
+    return <main ref={ref} className={cn("flex min-h-svh flex-1 flex-col bg-background", className)} {...props} />;
+ }
+
   return (
     <main
       ref={ref}
@@ -774,6 +783,3 @@ export {
   SidebarTrigger,
   useSidebar,
 }
-
-// Helper hook to use the auth context
-import { useAuth } from "@/components/taskify/auth-provider";
