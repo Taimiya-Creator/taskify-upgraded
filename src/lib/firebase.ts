@@ -8,12 +8,12 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // IMPORTANT: This object is populated automatically by Firebase Studio.
 const firebaseConfig = {
-  apiKey: "AIzaSyByRcTE6fQwrEvuu1gSGOB6xAR847bj8r4",
-  authDomain: "project-id.firebaseapp.com",
-  projectId: "project-id",
-  storageBucket: "project-id.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef1234567890"
+  "projectId": "taskify-xumw4",
+  "appId": "1:47755068972:web:bbd47776f949d67a6c3389",
+  "storageBucket": "taskify-xumw4.firebasestorage.app",
+  "apiKey": "AIzaSyAmQMvRpcJlhKOKfQQDTl6if9EK9VAanrA",
+  "authDomain": "taskify-xumw4.firebaseapp.com",
+  "messagingSenderId": "47755068972"
 };
 
 
