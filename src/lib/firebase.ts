@@ -10,7 +10,7 @@ import { getAuth } from "firebase/auth";
 const firebaseConfig = {
   "projectId": "taskify-xumw4",
   "appId": "1:47755068972:web:bbd47776f949d67a6c3389",
-  "storageBucket": "taskify-xumw4.firebasestorage.app",
+  "storageBucket": "taskify-xumw4.appspot.com",
   "apiKey": "AIzaSyAmQMvRpcJlhKOKfQQDTl6if9EK9VAanrA",
   "authDomain": "taskify-xumw4.firebaseapp.com",
   "messagingSenderId": "47755068972"
